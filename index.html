@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seven Wonders of the Ancient World — Quiz</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f4f0;
+    --bg3: #efede8;
+    --text: #1a1a18;
+    --text2: #6b6a64;
+    --text3: #9c9a92;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --accent: #BA7517;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a;
+      --bg2: #252522;
+      --bg3: #2e2e2b;
+      --text: #e8e6de;
+      --text2: #9c9a92;
+      --text3: #6b6a64;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.2);
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg3);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  .app-header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .app-header h1 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .app-header p {
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  /* Timeline */
+  .tl-wrap { overflow-x: auto; padding-bottom: 6px; margin-bottom: 1.5rem; }
+  .tl { display: flex; align-items: flex-start; min-width: 520px; padding: 4px 0; }
+  .tl-item { flex: 1; text-align: center; position: relative; }
+  .tl-item::before {
+    content: '';
+    position: absolute;
+    top: 6px; left: 50%;
+    width: 100%; height: 1.5px;
+    background: var(--border2);
+    z-index: 0;
+  }
+  .tl-item:last-child::before { display: none; }
+  .tl-dot {
+    width: 13px; height: 13px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background: var(--bg);
+    margin: 0 auto 5px;
+    position: relative; z-index: 1;
+    transition: background .2s;
+  }
+  .tl-dot.active { background: var(--accent); }
+  .tl-yr { font-size: 10px; color: var(--text2); white-space: nowrap; }
+  .tl-lbl { font-size: 9px; color: var(--text3); white-space: nowrap; max-width: 68px; overflow: hidden; text-overflow: ellipsis; margin: 0 auto; }
+
+  /* Progress */
+  .prog-bg { height: 3px; background: var(--border); border-radius: 2px; margin-bottom: 1.25rem; }
+  .prog-fill { height: 3px; background: var(--accent); border-radius: 2px; transition: width .4s; }
+
+  /* Hero image */
+  .hero-wrap { position: relative; margin-bottom: 1.1rem; }
+  .hero {
+    width: 100%; height: 210px;
+    object-fit: cover;
+    border-radius: var(--radius);
+    display: block;
+    background: var(--bg2);
+  }
+  .hero-badge {
+    position: absolute; bottom: 10px; left: 10px;
+    background: rgba(0,0,0,0.60);
+    color: #fff;
+    font-size: 11px; font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .hero-status {
+    position: absolute; top: 10px; right: 10px;
+    font-size: 11px; font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .s-standing  { background: #EAF3DE; color: #27500A; }
+  .s-destroyed { background: #FCEBEB; color: #791F1F; }
+  .s-unknown   { background: #FAEEDA; color: #633806; }
+
+  @media (prefers-color-scheme: dark) {
+    .s-standing  { background: #27500A; color: #C0DD97; }
+    .s-destroyed { background: #791F1F; color: #F7C1C1; }
+    .s-unknown   { background: #633806; color: #FAC775; }
+  }
+
+  /* Question */
+  .q-meta { font-size: 12px; color: var(--text2); margin-bottom: 6px; }
+  .q-text { font-size: 16px; font-weight: 500; line-height: 1.45; margin-bottom: 1rem; }
+
+  /* Options */
+  .opts { display: grid; gap: 8px; margin-bottom: 1rem; }
+  .opt {
+    width: 100%; text-align: left;
+    padding: 11px 14px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+    transition: background .12s, border-color .12s;
+    line-height: 1.4;
+    font-family: inherit;
+  }
+  .opt:hover:not(:disabled) { background: var(--bg2); border-color: var(--border2); }
+  .opt.correct  { background: #EAF3DE; border-color: #3B6D11; color: #27500A; }
+  .opt.wrong    { background: #FCEBEB; border-color: #A32D2D; color: #791F1F; }
+  .opt.reveal   { background: #EAF3DE; border-color: #3B6D11; color: #27500A; opacity: .6; }
+
+  @media (prefers-color-scheme: dark) {
+    .opt.correct { background: #27500A; border-color: #97C459; color: #C0DD97; }
+    .opt.wrong   { background: #791F1F; border-color: #F09595; color: #F7C1C1; }
+    .opt.reveal  { background: #27500A; border-color: #97C459; color: #C0DD97; opacity: .55; }
+  }
+
+  /* Fact box */
+  .fact {
+    padding: 11px 14px;
+    background: var(--bg2);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.6;
+    margin-bottom: 1rem;
+  }
+  .fact strong { color: var(--text); font-weight: 500; }
+
+  /* Nav */
+  .nav-row { display: flex; align-items: center; justify-content: space-between; }
+  .score-pill { font-size: 12px; color: var(--text2); }
+  .nav-btn {
+    padding: 9px 20px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background .12s;
+  }
+  .nav-btn:hover { background: var(--bg2); }
+
+  /* End screen */
+  .end-score { font-size: 52px; font-weight: 600; text-align: center; line-height: 1; }
+  .end-label { font-size: 13px; color: var(--text2); text-align: center; margin: 6px 0 1.25rem; }
+  .end-bar-bg { height: 6px; background: var(--border); border-radius: 3px; margin-bottom: 1.75rem; }
+  .end-bar-fill { height: 6px; background: var(--accent); border-radius: 3px; transition: width .9s ease; }
+  .end-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .end-card {
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .end-card img { width: 100%; height: 76px; object-fit: cover; display: block; background: var(--bg2); }
+  .end-card-body { padding: 8px 10px; }
+  .end-card-name { font-size: 11px; font-weight: 500; color: var(--text); line-height: 1.3; }
+  .end-card-date { font-size: 10px; color: var(--text2); margin-top: 2px; }
+  .restart-btn {
+    display: block; width: 100%;
+    padding: 12px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background .12s;
+  }
+  .restart-btn:hover { background: var(--bg2); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="app-header">
+    <h1>Seven Wonders of the Ancient World</h1>
+    <p>Timeline Quiz &mdash; 20 questions</p>
+  </div>
+
+  <div class="card" id="root"></div>
+
+</div>
+
+<script>
+const W = [
+  {
+    id:"pyramid", name:"Great Pyramid of Giza", short:"Pyramid of Giza",
+    img:"https://images.nationalgeographic.org/image/upload/v1638892505/EducationHub/photos/the-great-pyramid.jpg",
+    built:"c. 2580–2560 BC", status:"standing", region:"Egypt"
+  },
+  {
+    id:"gardens", name:"Hanging Gardens of Babylon", short:"Hanging Gardens",
+    img:"https://i.natgeofe.com/n/18b80fef-63f4-4423-8da0-d99ad9b614df/babylonian-oasis-artist-rendering.jpg",
+    built:"c. 600 BC", status:"unknown", region:"Mesopotamia"
+  },
+  {
+    id:"zeus", name:"Statue of Zeus at Olympia", short:"Statue of Zeus",
+    img:"https://i.natgeofe.com/n/c3875776-963e-49f8-bb68-e26008710823/zeusrs.jpg",
+    built:"c. 435 BC", status:"destroyed", region:"Greece"
+  },
+  {
+    id:"artemis", name:"Temple of Artemis at Ephesus", short:"Temple of Artemis",
+    img:"https://upload.wikimedia.org/wikipedia/commons/1/1d/Miniaturk_009.jpg",
+    built:"c. 550 BC / rebuilt 323 BC", status:"destroyed", region:"Asia Minor"
+  },
+  {
+    id:"mausoleum", name:"Mausoleum at Halicarnassus", short:"Mausoleum",
+    img:"https://www.kidsgen.com/wonders_of_the_world/images/mausoleum-at-halicarnassus.jpg",
+    built:"c. 367–350 BC", status:"destroyed", region:"Asia Minor"
+  },
+  {
+    id:"colossus", name:"Colossus of Rhodes", short:"Colossus of Rhodes",
+    img:"https://i.natgeofe.com/n/d62dfeae-4342-4387-881f-9291bd4d7e2c/01-colossus-opener.jpg",
+    built:"c. 292–280 BC", status:"destroyed", region:"Greece"
+  },
+  {
+    id:"lighthouse", name:"Lighthouse of Alexandria", short:"Lighthouse",
+    img:"https://res.cloudinary.com/aenetworks/image/upload/c_fill,ar_2,w_3840,h_1920,g_auto/dpr_auto/f_auto/q_auto:eco/v1/1498776792_l0kjh1?_a=BAVMn6DY0",
+    built:"c. 280–247 BC", status:"destroyed", region:"Egypt"
+  }
+];
+
+const Qs = [
+  {w:"pyramid", q:"The Great Pyramid was built as a tomb for which pharaoh?", opts:["Ramesses II","Khufu (Cheops)","Tutankhamun","Khafre"], a:1, fact:"Built for Pharaoh Khufu of the 4th Dynasty around 2580–2560 BC. It was the tallest man-made structure on Earth for nearly 4,000 years — until Lincoln Cathedral surpassed it in 1311 AD."},
+  {w:"pyramid", q:"How many stone blocks were used to build the Great Pyramid?", opts:["About 800,000","About 1.5 million","About 2.3 million","About 5 million"], a:2, fact:"Roughly 2.3 million blocks, average weight ~1 ton each. The heaviest granite blocks in the King's Chamber weigh up to 80 tons and were transported over 800 km from Aswan."},
+  {w:"pyramid", q:"The Great Pyramid's original white casing was made of what material?", opts:["Polished granite","Alabaster","White Tura limestone","Painted sandstone"], a:2, fact:"Fine white Tura limestone gave it a smooth, gleaming surface visible for miles. Most casing stones were removed over the centuries to build other structures in Cairo."},
+  {w:"gardens", q:"The Hanging Gardens might not have been in Babylon — some scholars say they were in which other city?", opts:["Memphis","Persepolis","Ur","Nineveh"], a:3, fact:"Assyriologist Stephanie Dalley proposed they were in Nineveh, built by King Sennacherib (~700 BC). This would explain why Herodotus — who visited Babylon — never mentioned them."},
+  {w:"gardens", q:"According to legend, Nebuchadnezzar II built the Hanging Gardens as a gift for whom?", opts:["His mother, Naqia","His daughter, Kassaya","His wife, Amytis","The goddess Ishtar"], a:2, fact:"His Median queen Amytis missed the green mountains of her homeland. Nebuchadnezzar built terraced gardens to recreate that landscape in the flat Mesopotamian plain."},
+  {w:"gardens", q:"The Hanging Gardens are unique among the Seven Wonders because:", opts:["They were the largest wonder","No ancient writer who visited Babylon ever mentioned them","They were built by a woman","They were the only wonder outside Greece"], a:1, fact:"Herodotus, Thucydides, and other historians who documented Babylon thoroughly never mention the Gardens. This silence — plus lack of archaeological evidence — leads many scholars to question whether they existed at all."},
+  {w:"zeus", q:"Who sculpted the Statue of Zeus at Olympia?", opts:["Praxiteles","Myron","Phidias","Polyclitus"], a:2, fact:"Phidias, the most celebrated sculptor of ancient Greece. He used the chryselephantine technique — ivory for skin, gold for robes — on a wooden frame about 13 m tall, dedicated around 435 BC."},
+  {w:"zeus", q:"How was the Statue of Zeus eventually destroyed?", opts:["Melted by invading Persians","Destroyed by fire in Constantinople","Toppled by earthquake in Olympia","Dismantled by Roman soldiers"], a:1, fact:"Reportedly moved to Constantinople where it was destroyed by fire around 462–475 AD. Ancient visitors said seeing the statue was a spiritual experience unlike any other."},
+  {w:"artemis", q:"Who burned the Temple of Artemis in 356 BC, and why?", opts:["A Persian general, as an act of war","Herostratus, seeking eternal fame","A priest of Zeus, out of jealousy","Alexander the Great, by accident"], a:1, fact:"Herostratus confessed to burning it for immortal fame. The Ephesians tried to erase his name (damnatio memoriae), but historian Theopompus recorded it anyway — ensuring exactly the fame he sought."},
+  {w:"artemis", q:"The rebuilt Temple of Artemis was finally destroyed by which invaders?", opts:["The Persians","The Romans","The Goths","The Arabs"], a:2, fact:"Gothic raiders sacked Ephesus around AD 262. The temple's columns were only rediscovered in the 1860s by archaeologist John Turtle Wood, buried at the bottom of the Cayster River."},
+  {w:"artemis", q:"How many versions of the Temple of Artemis were built in total?", opts:["One","Two","Three","Four"], a:2, fact:"At least three: an archaic original, a 550 BC rebuild commissioned by King Croesus, and the famous post-arson reconstruction completed around 330 BC — the one considered a Wonder."},
+  {w:"mausoleum", q:"The word 'mausoleum' derives from the name of which ruler?", opts:["King Ptolemy I","King Mausolus of Caria","Emperor Mausolius of Rome","Satrap Mausalus of Persia"], a:1, fact:"Mausolus, ruler of Caria (377–353 BC), had such an impressive tomb that his name became the generic word for above-ground tombs across most European languages."},
+  {w:"mausoleum", q:"Who completed the Mausoleum after Mausolus died?", opts:["His son Pixodarus","His sister-wife Artemisia II","His general Hecatomnus","Alexander the Great"], a:1, fact:"His sister-wife Artemisia II completed the project. She reportedly mixed his ashes into a drink and consumed them as the ultimate act of grief — then died two years later."},
+  {w:"colossus", q:"The Colossus of Rhodes depicted which deity?", opts:["Apollo","Zeus","Poseidon","Helios"], a:3, fact:"Helios, the sun god — patron of Rhodes. Built as a victory monument after Rhodes repelled Demetrius Poliorcetes's massive siege (305–304 BC). The Rhodians sold his abandoned war equipment to fund it."},
+  {w:"colossus", q:"How long did the Colossus of Rhodes stand before being destroyed?", opts:["About 12 years","About 54 years","About 120 years","About 300 years"], a:1, fact:"Only ~54 years. Completed around 280 BC, toppled by earthquake around 226 BC — making it the last wonder completed and the first destroyed. Its ruins lay by the harbor for nearly 900 years before being sold as scrap."},
+  {w:"colossus", q:"Who built the Colossus, and how long did construction take?", opts:["Chares of Lindos, 12 years","Phidias, 20 years","Myron of Athens, 7 years","Sostratus, 15 years"], a:0, fact:"Chares of Lindos (student of Lysippus, Alexander the Great's court sculptor) built it over 12 years at a cost of 300 talents. Bronze sheets were assembled over an iron and stone internal framework."},
+  {w:"lighthouse", q:"On which island was the Lighthouse of Alexandria built?", opts:["Cyprus","Crete","Rhodes","Pharos"], a:3, fact:"Built on Pharos island, just off Alexandria's coast. 'Pharos' became the word for lighthouse in French (phare), Italian and Spanish (faro), and Portuguese (farol)."},
+  {w:"lighthouse", q:"Which king commissioned the Lighthouse of Alexandria?", opts:["Alexander the Great","Ptolemy I Soter","Julius Caesar","Cleopatra VII"], a:1, fact:"Ptolemy I commissioned it; his son Ptolemy II completed it c. 280–247 BC. The architect Sostratus inscribed his own name on the base, hidden under plaster bearing Ptolemy's name — knowing the plaster would eventually fall away."},
+  {w:"lighthouse", q:"The Lighthouse was gradually destroyed over roughly how many years?", opts:["Instantly in one earthquake","About 50 years","About 370 years (956–1323 AD)","About 700 years"], a:2, fact:"Earthquakes weakened it from 956 AD until its final collapse around 1323 AD — making it the last of the six destroyed wonders to fall, after standing for over 1,500 years."},
+  {w:"colossus", q:"All Seven Wonders existed simultaneously for how long?", opts:["Never — they were never all standing","Less than 60 years","About 150 years","About 300 years"], a:1, fact:"Philo of Byzantium documented all seven around 225 BC — but the Colossus was destroyed just a year or two later (~226 BC). All seven co-existed for fewer than 60 years, a remarkably brief window."}
+];
+
+let cur = 0, score = 0, answered = false;
+const order = [...Array(Qs.length).keys()].sort(() => Math.random() - .5);
+
+const tlOrder = [...W].sort((a, b) => {
+  const y = x => parseInt(x.built.replace(/[^0-9]/g,'')) * (x.built.includes('BC') ? -1 : 1);
+  return y(a) - y(b);
+});
+
+function statusLabel(s) {
+  if (s === 'standing')  return '<span class="hero-status s-standing">Still standing</span>';
+  if (s === 'unknown')   return '<span class="hero-status s-unknown">Existence debated</span>';
+  return '<span class="hero-status s-destroyed">Destroyed</span>';
+}
+
+function tlHTML(wid) {
+  return `<div class="tl-wrap"><div class="tl">${
+    tlOrder.map(w => `
+      <div class="tl-item">
+        <div class="tl-dot${w.id === wid ? ' active' : ''}"></div>
+        <div class="tl-yr">${w.built.split('–')[0].replace('c. ','')}</div>
+        <div class="tl-lbl">${w.short}</div>
+      </div>`).join('')
+  }</div></div>`;
+}
+
+function renderQ() {
+  const root = document.getElementById('root');
+  if (cur >= order.length) { renderEnd(root); return; }
+  const qi = order[cur];
+  const q = Qs[qi];
+  const w = W.find(x => x.id === q.w);
+  const pct = Math.round((cur / order.length) * 100);
+  answered = false;
+
+  root.innerHTML = `
+    ${tlHTML(w.id)}
+    <div class="prog-bg"><div class="prog-fill" style="width:${pct}%"></div></div>
+    <div class="hero-wrap">
+      <img class="hero" src="${w.img}" alt="${w.name}" onerror="this.style.opacity='.3'">
+      <span class="hero-badge">${w.name} &middot; ${w.region}</span>
+      ${statusLabel(w.status)}
+    </div>
+    <div class="q-meta">Question ${cur + 1} of ${order.length} &middot; Built ${w.built}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="opts" id="opts">
+      ${q.opts.map((o, i) => `<button class="opt" onclick="pick(${i},${qi})">${o}</button>`).join('')}
+    </div>
+    <div id="fact-area"></div>
+    <div class="nav-row">
+      <span class="score-pill">Score: ${score}/${cur}</span>
+      <span id="next-area"></span>
+    </div>
+  `;
+}
+
+function pick(i, qi) {
+  if (answered) return;
+  answered = true;
+  const q = Qs[qi];
+  document.querySelectorAll('.opt').forEach((b, idx) => {
+    b.disabled = true;
+    if (idx === q.a && idx === i) b.className = 'opt correct';
+    else if (idx === i) b.className = 'opt wrong';
+    else if (idx === q.a) b.className = 'opt reveal';
+  });
+  if (i === q.a) score++;
+  document.getElementById('fact-area').innerHTML =
+    `<div class="fact"><strong>Historical note:</strong> ${q.fact}</div>`;
+  document.getElementById('next-area').innerHTML =
+    `<button class="nav-btn" onclick="nextQ()">${cur + 1 < order.length ? 'Next &rarr;' : 'Results &rarr;'}</button>`;
+}
+
+function nextQ() { cur++; renderQ(); }
+
+function renderEnd(root) {
+  const pct = Math.round((score / order.length) * 100);
+  const msg = pct >= 85
+    ? "You would have impressed Philo of Byzantium himself."
+    : pct >= 60
+    ? "Solid knowledge of the ancient world."
+    : "The wonders still hold their mysteries — keep exploring.";
+
+  const cards = W.map(w => `
+    <div class="end-card">
+      <img src="${w.img}" alt="${w.name}" onerror="this.style.opacity='.3'">
+      <div class="end-card-body">
+        <div class="end-card-name">${w.short}</div>
+        <div class="end-card-date">${w.built}</div>
+      </div>
+    </div>`).join('');
+
+  root.innerHTML = `
+    <div class="end-score">${score}/${order.length}</div>
+    <div class="end-label">${pct}% correct &mdash; ${msg}</div>
+    <div class="end-bar-bg"><div class="end-bar-fill" id="ebar" style="width:0%"></div></div>
+    <div class="end-grid">${cards}</div>
+    <button class="restart-btn" onclick="restart()">Play again</button>
+  `;
+  setTimeout(() => {
+    const b = document.getElementById('ebar');
+    if (b) b.style.width = pct + '%';
+  }, 80);
+}
+
+function restart() { cur = 0; score = 0; order.sort(() => Math.random() - .5); renderQ(); }
+
+renderQ();
+</script>
+</body>
+</html>
